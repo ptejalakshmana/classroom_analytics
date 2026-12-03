@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Classroom Analytics</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5fa;
+    margin: 0;
+    color: #16119a;
+}
+header {
+    background: #17365d;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+nav {
+    background: #102947;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+
+nav button {
+    background: #087e8b;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+nav button:hover {
+    background: #0a9ba8;
+}
+
+main {
+    padding: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.module {
+    display: none;
+}
+
+.module.active {
+    display: block;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px #ccc;
+}
+
+.number {
+    font-size: 28px;
+    color: #087e8b;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 18px;
+    margin: 18px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px #ddd;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+textarea {
+    min-height: 70px;
+}
+
+.primary {
+    background: #087e8b;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    margin-top: 12px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.delete {
+    background: #b42318;
+    color: white;
+    border: none;
+    padding: 6px 9px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+
+th {
+    background: #17365d;
+    color: white;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.message {
+    background: #e8f4fb;
+    padding: 12px;
+    border-radius: 5px;
+    margin: 12px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media(max-width:600px) {
+    main {
+        padding: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI Classroom Analytics</h1>
+    <p>Student Performance Dashboard</p>
+</header>
+
+<nav>
+    <button onclick="showModule('dashboard')">1. Dashboard</button>
+    <button onclick="showModule('students')">2. Students</button>
+    <button onclick="showModule('attendance')">3. Attendance</button>
+    <button onclick="showModule('marks')">4. Assessments</button>
+    <button onclick="showModule('faculty')">5. Faculty</button>
+    <button onclick="showModule('feedback')">6. Feedback</button>
+    <button onclick="showModule('insights')">7. AI Insights</button>
+</nav>
+
+<main>
+
+<!-- MODULE 1: DASHBOARD -->
+<section id="dashboard" class="module active">
+    <h2> Dashboard</h2>
+
+    <div class="cards">
+        <div class="card">
+            Total Students
+            <div class="number" id="totalStudents">0</div>
+        </div>
+
+        <div class="card">
+            Total Faculty
+            <div class="number" id="totalFaculty">0</div>
+        </div>
+
+        <div class="card">
+            Average Attendance
+            <div class="number" id="averageAttendance">0%</div>
+        </div>
+
+        <div class="card">
+            Average Marks
+            <div class="number" id="averageMarks">0%</div>
+        </div>
+
+        <div class="card">
+            Feedback Responses
+            <div class="number" id="totalFeedback">0</div>
+        </div>
+    </div>
+
+    <h3>Department-wise Performance</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Students</th>
+                    <th>Average Marks</th>
+                </tr>
+            </thead>
+            <tbody id="departmentTable"></tbody>
+        </table>
+    </div>
+
+    <h3>Recent Insights</h3>
+    <div id="dashboardInsights" class="panel">
+        Add student records, attendance, and marks to see insights.
+    </div>
+</section>
+
+
+<!-- MODULE 2: STUDENT MANAGEMENT -->
+<section id="students" class="module">
+    <h2> Student Management</h2>
+
+    <div class="panel">
+        <form id="studentForm">
+            <div class="form-grid">
+                <div>
+                    <label>Student Name</label>
+                    <input id="studentName" required>
+                </div>
+
+                <div>
+                    <label>Registration Number</label>
+                    <input id="regNo" required>
+                </div>
+
+                <div>
+                    <label>Department</label>
+                    <select id="studentDepartment" required>
+                        <option value="">Select Department</option>
+                        <option>CSE</option>
+                        <option>ECE</option>
+                        <option>EEE</option>
+                        <option>MECH</option>
+                        <option>CIVIL</option>
+                        <option>IT</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Academic Year</label>
+                    <select id="studentYear">
+                        <option>1st Year</option>
+                        <option>2nd Year</option>
+                        <option>3rd Year</option>
+                        <option>4th Year</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Contact</label>
+                    <input id="studentContact">
+                </div>
+            </div>
+
+            <button class="primary">Add Student</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Registration No.</th>
+                    <th>Department</th>
+                    <th>Year</th>
+                    <th>Contact</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MODULE 3: ATTENDANCE -->
+<section id="attendance" class="module">
+    <h2>Attendance Tracking</h2>
+
+    <div class="message">
+        Attendance below 75% is flagged for follow-up in this demo.
+        Change the threshold to match your college policy.
+    </div>
+
+    <div class="panel">
+        <form id="attendanceForm">
+            <div class="form-grid">
+                <div>
+                    <label>Student</label>
+                    <select id="attendanceStudent" required></select>
+                </div>
+
+                <div>
+                    <label>Classes Held</label>
+                    <input id="classesHeld" type="number" min="1" required>
+                </div>
+
+                <div>
+                    <label>Classes Attended</label>
+                    <input id="classesAttended" type="number" min="0" required>
+                </div>
+            </div>
+
+            <button class="primary">Save Attendance</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Registration No.</th>
+                    <th>Attended / Held</th>
+                    <th>Attendance</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceTable"></tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MODULE 4: ASSESSMENTS -->
+<section id="marks" class="module">
+    <h2> Assessments and Marks</h2>
+
+    <div class="panel">
+        <form id="marksForm">
+            <div class="form-grid">
+                <div>
+                    <label>Student</label>
+                    <select id="marksStudent" required></select>
+                </div>
+
+                <div>
+                    <label>Subject</label>
+                    <input id="subject" required>
+                </div>
+
+                <div>
+                    <label>Marks Obtained</label>
+                    <input id="obtained" type="number" min="0" required>
+                </div>
+
+                <div>
+                    <label>Maximum Marks</label>
+                    <input id="maximum" type="number" min="1" required>
+                </div>
+            </div>
+
+            <button class="primary">Save Marks</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Registration No.</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Percentage</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="marksTable"></tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MODULE 5: FACULTY -->
+<section id="faculty" class="module">
+    <h2> Faculty Management</h2>
+
+    <div class="panel">
+        <form id="facultyForm">
+            <div class="form-grid">
+                <div>
+                    <label>Faculty Name</label>
+                    <input id="facultyName" required>
+                </div>
+
+                <div>
+                    <label>Faculty ID</label>
+                    <input id="facultyId" required>
+                </div>
+
+                <div>
+                    <label>Department</label>
+                    <select id="facultyDepartment" required>
+                        <option value="">Select Department</option>
+                        <option>CSE</option>
+                        <option>ECE</option>
+                        <option>EEE</option>
+                        <option>MECH</option>
+                        <option>CIVIL</option>
+                        <option>IT</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Subject</label>
+                    <input id="facultySubject">
+                </div>
+
+                <div>
+                    <label>Contact</label>
+                    <input id="facultyContact">
+                </div>
+            </div>
+
+            <button class="primary">Add Faculty</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Faculty ID</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Contact</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="facultyTable"></tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MODULE 6: FEEDBACK -->
+<section id="feedback" class="module">
+    <h2>Student Feedback</h2>
+
+    <div class="panel">
+        <form id="feedbackForm">
+            <div class="form-grid">
+                <div>
+                    <label>Student (optional)</label>
+                    <select id="feedbackStudent"></select>
+                </div>
+
+                <div>
+                    <label>Teaching Clarity (1–5)</label>
+                    <select id="teachingRating" required>
+                        <option value="">Select</option>
+                        <option>1</option><option>2</option>
+                        <option>3</option><option>4</option><option>5</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Class Engagement (1–5)</label>
+                    <select id="engagementRating" required>
+                        <option value="">Select</option>
+                        <option>1</option><option>2</option>
+                        <option>3</option><option>4</option><option>5</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Assessment Difficulty (1–5)</label>
+                    <select id="difficultyRating" required>
+                        <option value="">Select</option>
+                        <option>1</option><option>2</option>
+                        <option>3</option><option>4</option><option>5</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Learning Resources (1–5)</label>
+                    <select id="resourceRating" required>
+                        <option value="">Select</option>
+                        <option>1</option><option>2</option>
+                        <option>3</option><option>4</option><option>5</option>
+                    </select>
+                </div>
+            </div>
+
+            <label style="margin-top:12px">Comments</label>
+            <textarea id="feedbackComment" maxlength="500"></textarea>
+
+            <button class="primary">Submit Feedback</button>
+        </form>
+    </div>
+
+    <p id="feedbackSummary" class="message"></p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Teaching</th>
+                    <th>Engagement</th>
+                    <th>Difficulty</th>
+                    <th>Resources</th>
+                    <th>Comments</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="feedbackTable"></tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- MODULE 7: AI INSIGHTS -->
+<section id="insights" class="module">
+    <h2>AI Insights and Recommendations</h2>
+
+    <div class="message">
+        This demonstration uses transparent, rule-based suggestions rather than
+        a trained AI model. Attendance and marks thresholds are examples only.
+    </div>
+
+    <div class="panel">
+        <button class="primary" onclick="renderInsights()">Generate Insights</button>
+        <div id="insightsList"></div>
+    </div>
+</section>
+
+</main>
+
+<footer>
+    AI Classroom Analytics · Single-file educational prototype
+</footer>
+
+<script>
+// Retrieve data from browser storage.
+function loadData(key) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
+
+let students = loadData("students");
+let faculty = loadData("faculty");
+let attendance = loadData("attendance");
+let marks = loadData("marks");
+let feedback = loadData("feedback");
+
+const $ = id => document.getElementById(id);
+
+function saveData() {
+    localStorage.setItem("students", JSON.stringify(students));
+    localStorage.setItem("faculty", JSON.stringify(faculty));
+    localStorage.setItem("attendance", JSON.stringify(attendance));
+    localStorage.setItem("marks", JSON.stringify(marks));
+    localStorage.setItem("feedback", JSON.stringify(feedback));
+}
+
+// Escape user-entered text before displaying it as HTML.
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+function showModule(id) {
+    document.querySelectorAll(".module").forEach(module => {
+        module.classList.toggle("active", module.id === id);
+    });
+    renderAll();
+}
+
+function studentName(regNo) {
+    const student = students.find(s => s.regNo === regNo);
+    return student ? student.name : "Unknown student";
+}
+
+function average(values) {
+    return values.length
+        ? values.reduce((sum, value) => sum + Number(value || 0), 0) / values.length
+        : 0;
+}
+
+function formatPercent(value) {
+    return Number(value).toFixed(1) + "%";
+}
+
+function updateStudentOptions() {
+    const selects = [
+        ["attendanceStudent", false],
+        ["marksStudent", false],
+        ["feedbackStudent", true]
+    ];
+
+    selects.forEach(([id, anonymousAllowed]) => {
+        const select = $(id);
+        const previous = select.value;
+
+        select.innerHTML =
+            (anonymousAllowed ? '<option value="">Anonymous</option>' :
+                '<option value="">Select Student</option>') +
+            students.map(s =>
+                `<option value="${escapeHTML(s.regNo)}">${escapeHTML(s.name)} (${escapeHTML(s.regNo)})</option>`
+            ).join("");
+
+        if (students.some(s => s.regNo === previous)) {
+            select.value = previous;
+        }
+    });
+}
+
+// MODULE 1: DASHBOARD
+function renderDashboard() {
+    $("totalStudents").textContent = students.length;
+    $("totalFaculty").textContent = faculty.length;
+    $("totalFeedback").textContent = feedback.length;
+
+    $("averageAttendance").textContent =
+        formatPercent(average(attendance.map(a => a.percentage)));
+
+    $("averageMarks").textContent =
+        formatPercent(average(marks.map(m => m.percentage)));
+
+    const departments = {};
+
+    students.forEach(student => {
+        const department = student.department;
+
+        if (!departments[department]) {
+            departments[department] = { count: 0, total: 0, numberOfMarks: 0 };
+        }
+
+        departments[department].count++;
+    });
+
+    marks.forEach(mark => {
+        const student = students.find(s => s.regNo === mark.regNo);
+
+        if (student) {
+            const department = student.department;
+
+            departments[department].total += Number(mark.percentage);
+            departments[department].numberOfMarks++;
+        }
+    });
+
+    $("departmentTable").innerHTML =
+        Object.entries(departments).map(([department, data]) => `
+            <tr>
+                <td>${escapeHTML(department)}</td>
+                <td>${data.count}</td>
+                <td>${data.numberOfMarks
+                    ? formatPercent(data.total / data.numberOfMarks)
+                    : "No marks yet"}</td>
+            </tr>
+        `).join("") ||
+        '<tr><td colspan="3">Add students using Module 2.</td></tr>';
+
+    const lowAttendance = new Set(
+        attendance.filter(a => a.percentage < 75).map(a => a.regNo)
+    );
+
+    const dashboardMessage = lowAttendance.size
+        ? `${lowAttendance.size} student(s) have an attendance record below 75%. Please review their records.`
+        : "No attendance records are below the demo threshold, or attendance has not been entered.";
+
+    $("dashboardInsights").textContent = dashboardMessage;
+}
+
+// MODULE 2: STUDENT MANAGEMENT
+$("studentForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const regNo = $("regNo").value.trim();
+
+    if (students.some(s => s.regNo.toLowerCase() === regNo.toLowerCase())) {
+        alert("Registration number already exists.");
+        return;
+    }
+
+    students.push({
+        name: $("studentName").value.trim(),
+        regNo,
+        department: $("studentDepartment").value,
+        year: $("studentYear").value,
+        contact: $("studentContact").value.trim()
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Student added successfully.");
+});
+
+function renderStudents() {
+    $("studentTable").innerHTML = students.map(s => `
+        <tr>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.regNo)}</td>
+            <td>${escapeHTML(s.department)}</td>
+            <td>${escapeHTML(s.year)}</td>
+            <td>${escapeHTML(s.contact || "-")}</td>
+            <td><button class="delete" onclick="deleteRecord('students','${escapeHTML(s.regNo)}')">Delete</button></td>
+        </tr>
+    `).join("") || '<tr><td colspan="6">No students added.</td></tr>';
+}
+
+// MODULE 3: ATTENDANCE TRACKING
+$("attendanceForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const regNo = $("attendanceStudent").value;
+    const held = Number($("classesHeld").value);
+    const attended = Number($("classesAttended").value);
+
+    if (!regNo) {
+        alert("Please add a student first.");
+        return;
+    }
+
+    if (!Number.isInteger(held) || !Number.isInteger(attended) ||
+        held < 1 || attended < 0 || attended > held) {
+        alert("Enter valid whole numbers. Attended classes cannot exceed classes held.");
+        return;
+    }
+
+    attendance.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        regNo,
+        held,
+        attended,
+        percentage: attended / held * 100
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Attendance saved successfully.");
+});
+
+function renderAttendance() {
+    $("attendanceTable").innerHTML = attendance.map(a => `
+        <tr>
+            <td>${escapeHTML(studentName(a.regNo))}</td>
+            <td>${escapeHTML(a.regNo)}</td>
+            <td>${a.attended} / ${a.held}</td>
+            <td>${formatPercent(a.percentage)}</td>
+            <td>${a.percentage < 75 ? "Follow-up needed" : "On track"}</td>
+            <td><button class="delete" onclick="deleteRecord('attendance','${escapeHTML(a.id)}')">Delete</button></td>
+        </tr>
+    `).join("") || '<tr><td colspan="6">No attendance records added.</td></tr>';
+}
+
+// MODULE 4: ASSESSMENTS AND MARKS
+$("marksForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const regNo = $("marksStudent").value;
+    const subject = $("subject").value.trim();
+    const obtained = Number($("obtained").value);
+    const maximum = Number($("maximum").value);
+
+    if (!regNo) {
+        alert("Please add a student first.");
+        return;
+    }
+
+    if (!Number.isFinite(obtained) || !Number.isFinite(maximum) ||
+        maximum <= 0 || obtained < 0 || obtained > maximum) {
+        alert("Marks obtained must be between zero and maximum marks.");
+        return;
+    }
+
+    marks.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        regNo,
+        subject,
+        obtained,
+        maximum,
+        percentage: obtained / maximum * 100
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Marks saved successfully.");
+});
+
+function renderMarks() {
+    $("marksTable").innerHTML = marks.map(m => `
+        <tr>
+            <td>${escapeHTML(studentName(m.regNo))}</td>
+            <td>${escapeHTML(m.regNo)}</td>
+            <td>${escapeHTML(m.subject)}</td>
+            <td>${m.obtained} / ${m.maximum}</td>
+            <td>${formatPercent(m.percentage)}</td>
+            <td><button class="delete" onclick="deleteRecord('marks','${escapeHTML(m.id)}')">Delete</button></td>
+        </tr>
+    `).join("") || '<tr><td colspan="6">No assessment records added.</td></tr>';
+}
+
+// MODULE 5: FACULTY MANAGEMENT
+$("facultyForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const facultyId = $("facultyId").value.trim();
+
+    if (faculty.some(f => f.facultyId.toLowerCase() === facultyId.toLowerCase())) {
+        alert("Faculty ID already exists.");
+        return;
+    }
+
+    faculty.push({
+        name: $("facultyName").value.trim(),
+        facultyId,
+        department: $("facultyDepartment").value,
+        subject: $("facultySubject").value.trim(),
+        contact: $("facultyContact").value.trim()
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Faculty added successfully.");
+});
+
+function renderFaculty() {
+    $("facultyTable").innerHTML = faculty.map(f => `
+        <tr>
+            <td>${escapeHTML(f.name)}</td>
+            <td>${escapeHTML(f.facultyId)}</td>
+            <td>${escapeHTML(f.department)}</td>
+            <td>${escapeHTML(f.subject || "-")}</td>
+            <td>${escapeHTML(f.contact || "-")}</td>
+            <td><button class="delete" onclick="deleteRecord('faculty','${escapeHTML(f.facultyId)}')">Delete</button></td>
+        </tr>
+    `).join("") || '<tr><td colspan="6">No faculty records added.</td></tr>';
+}
+
+// MODULE 6: STUDENT FEEDBACK
+$("feedbackForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    feedback.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        regNo: $("feedbackStudent").value,
+        teaching: Number($("teachingRating").value),
+        engagement: Number($("engagementRating").value),
+        difficulty: Number($("difficultyRating").value),
+        resources: Number($("resourceRating").value),
+        comment: $("feedbackComment").value.trim()
+    });
+
+    saveData();
+    this.reset();
+    renderAll();
+    alert("Feedback submitted successfully.");
+});
+
+function renderFeedback() {
+    $("feedbackTable").innerHTML = feedback.map(f => `
+        <tr>
+            <td>${escapeHTML(f.regNo ? studentName(f.regNo) : "Anonymous")}</td>
+            <td>${f.teaching}/5</td>
+            <td>${f.engagement}/5</td>
+            <td>${f.difficulty}/5</td>
+            <td>${f.resources}/5</td>
+            <td>${escapeHTML(f.comment || "-")}</td>
+            <td><button class="delete" onclick="deleteRecord('feedback','${escapeHTML(f.id)}')">Delete</button></td>
+        </tr>
+    `).join("") || '<tr><td colspan="7">No feedback submitted.</td></tr>';
+
+    $("feedbackSummary").textContent = feedback.length
+        ? `Responses: ${feedback.length} | Average teaching clarity: ${average(feedback.map(f => f.teaching)).toFixed(1)}/5 | Average engagement: ${average(feedback.map(f => f.engagement)).toFixed(1)}/5`
+        : "No feedback submitted yet.";
+}
+
+// MODULE 7: RULE-BASED AI INSIGHTS
+function renderInsights() {
+    const insights = [];
+
+    students.forEach(student => {
+        const studentAttendance = attendance.filter(a => a.regNo === student.regNo);
+        const studentMarks = marks.filter(m => m.regNo === student.regNo);
+
+        if (studentAttendance.length) {
+            const att = average(studentAttendance.map(a => a.percentage));
+
+            if (att < 75) {
+                insights.push(
+                    `${student.name}: attendance is ${formatPercent(att)}. Consider a supportive attendance follow-up.`
+                );
+            }
+        }
+
+        if (studentMarks.length) {
+            const mark = average(studentMarks.map(m => m.percentage));
+
+            if (mark < 40) {
+                insights.push(
+                    `${student.name}: average assessment percentage is ${formatPercent(mark)}. Consider faculty mentoring and review of foundational topics.`
+                );
+            } else if (mark < 70) {
+                insights.push(
+                    `${student.name}: average assessment percentage is ${formatPercent(mark)}. Targeted revision and practice may help.`
+                );
+            } else {
+                insights.push(
+                    `${student.name}: average assessment percentage is ${formatPercent(mark)}. Current marks indicate good progress; continue regular practice.`
+                );
+            }
+        }
+    });
+
+    $("insightsList").innerHTML = insights.map(text =>
+        `<div class="panel">${escapeHTML(text)}</div>`
+    ).join("") || "<p>No insights yet. Add student attendance or marks first.</p>";
+
+    $("dashboardInsights").textContent = insights.slice(0, 3).join(" ") ||
+        "Add student attendance and marks to generate suggestions.";
+}
+
+// DELETE RECORDS
+function deleteRecord(type, id) {
+    if (!confirm("Are you sure you want to delete this record?")) return;
+
+    const keyMap = {
+        students: "regNo",
+        faculty: "facultyId",
+        attendance: "id",
+        marks: "id",
+        feedback: "id"
+    };
+
+    const arrays = {
+        students,
+        faculty,
+        attendance,
+        marks,
+        feedback
+    };
+
+    const property = keyMap[type];
+    const array = arrays[type];
+
+    const index = array.findIndex(item => String(item[property]) === String(id));
+
+    if (index !== -1) {
+        array.splice(index, 1);
+    }
+
+    saveData();
+    renderAll();
+}
+
+window.deleteRecord = deleteRecord;
+
+// REFRESH ALL MODULES
+function renderAll() {
+    updateStudentOptions();
+    renderStudents();
+    renderAttendance();
+    renderMarks();
+    renderFaculty();
+    renderFeedback();
+    renderDashboard();
+    renderInsights();
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
